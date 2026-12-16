@@ -153,6 +153,17 @@ static GF_Err utvdec_configure_pid(GF_Filter *filter, GF_FilterPid *pid, Bool is
 	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_HEIGHT, &PROP_UINT(ctx->height));
 	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_STRIDE, &PROP_UINT(stride));
 	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_DECODER_CONFIG, NULL);
+	/* The fourcc says the matrix: ULH* is BT.709, ULY* BT.601, at any picture
+	 * size. 2 is "unspecified": the muxer would write 0 for a missing one. */
+	if (pixfmt != GF_PIXEL_RGB)
+	{
+		Bool is_709 = ((ctx->codecid == GF_4CC('U', 'L', 'H', '0')) || (ctx->codecid == GF_4CC('U', 'L', 'H', '2'))
+			|| (ctx->codecid == GF_4CC('U', 'L', 'H', '4'))) ? GF_TRUE : GF_FALSE;
+		gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_PRIMARIES, &PROP_UINT(2));
+		gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_TRANSFER, &PROP_UINT(2));
+		gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_MX, &PROP_UINT(is_709 ? 1 : 6));
+		gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_RANGE, &PROP_BOOL(GF_FALSE));
+	}
 
 	return GF_OK;
 }

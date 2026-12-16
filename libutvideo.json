@@ -9,7 +9,7 @@
         "ULH2",
         "ULH4"
     ],
-    "version": "1.0.3",
+    "version": "1.0.11",
     "description": "Ut Video lossless decoder",
     "filters": [
         "utvideodec"
